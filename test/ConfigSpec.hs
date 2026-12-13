@@ -158,6 +158,22 @@ codeAnalysis:
           parsed value =
             cutOffChecks $ taskConfig $ toInstance $ "cutOffChecks: " ++ value ++ "\n" ++ cutOffTaskConfig
       pure (map (parsed . snd) cases) `shouldReturn` map fst cases
+    it "still rejects a failing sample solution when a cut-off is set" $ do
+      let badSample =
+            [RS.r|
+specifications:
+  - 'check([],[])'
+  - 'check([1],[2])'
+------------------------------
+/* Define the predicate check/2, which holds when the second list is the first list with every item doubled. */
+check([],[]).
+------------------------------
+check([],[]).
+|]
+      result <- evaluateVerify $ "cutOffChecks: before-test-runner\n" ++ badSample
+      result `shouldSatisfy` \case
+        Right () -> False
+        Left msg -> "Failure during check of sample solution" `isInfixOf` msg
     it "rejects an unknown cut-off value" $ do
       result <- evaluateVerify $ "cutOffChecks: before-lunch\n" ++ cutOffTaskConfig
       result `shouldSatisfy` \case

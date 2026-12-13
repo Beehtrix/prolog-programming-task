@@ -139,6 +139,9 @@ verifyConfig cfg = case parseInstance cfg of
                  taskConfig =
                    taskCfg {
                      codeAnalysis = escalateAndEnableSelectedChecks codeAnalysis
+                     -- The sample solution is the reference the grading is judged
+                     -- against, so the cut-off must not weaken this check.
+                     , cutOffChecks = NoCutOff
                      }
                  , sampleSolution = undefined
                  }
